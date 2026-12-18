@@ -12,6 +12,8 @@ EMAIL = {
 
 
 class ReceiveEmailTest(EmailerTestCase):
+    deployagram_name = "ReceiveEmailTest"
+
     def test_accepts_an_email_request(self):
         response = self.when_the_email_is_posted(EMAIL)
 

@@ -41,6 +41,23 @@ python3.13 -m venv .venv
 .venv/bin/python -m nose2
 ```
 
+## Deployagram
+
+The tests are instrumented with Deployagram. Each test calls the Emailer through the Deployagram HTTP Proxy, which forwards the call to the
+Emailer and records the request and the response in the Collector.
+
+* `tests/__init__.py` starts the Collector and the Proxy for the run, through `deployagram-unittest`.
+* `tests/emailer_proxy.py` names the Emailer for the Proxy: the caller is `EmailClient`, and the proxied app is `Emailer`. The Emailer is on
+  port 8080, which the Proxy reaches as `host.docker.internal`.
+* `tests/support.py` serves the Emailer on all interfaces, so the Proxy in Docker can reach it. Each test's end is marked as
+  `<class name>.<test method>` by `deployagram-unittest`.
+* `.github/workflows/prod-release.yml` starts a Collector before the build, marks the test run complete, runs the contract query, flushes the
+  run to Deployagram Cloud, and runs the contract check.
+
+To run the tests with Deployagram, copy the `.env` and `.deployagram` files into this folder. Neither is checked in.
+
+The `deployagram-*` packages (`deployagram-environment`, `deployagram-unittest`, `deployagram-core`, `deployagram-logger-client`) are pinned in `requirements.txt`, so `pip install -r requirements.txt` installs them from PyPI.
+
 ## License Files
 
 You will need to obtain a license to be able to use Deployagram. This can be done through the deployagram.com site.

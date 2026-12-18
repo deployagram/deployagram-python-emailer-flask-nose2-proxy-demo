@@ -8,6 +8,8 @@ MALFORMED_JSON = '{"email": "eddie@eddie.com"'
 
 
 class RejectInvalidEmailRequestTest(EmailerTestCase):
+    deployagram_name = "RejectInvalidEmailRequestTest"
+
     def test_rejects_an_email_that_is_not_valid_json(self):
         response = self.when_malformed_json_is_posted()
 

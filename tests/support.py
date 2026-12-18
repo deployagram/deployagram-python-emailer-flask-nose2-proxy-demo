@@ -1,10 +1,10 @@
 import threading
-import unittest
 from wsgiref.simple_server import WSGIRequestHandler, make_server
 
-from emailer.app import create_app
+from deployagram_unittest import DeployagramTestCase
 
-APP_PORT = 8080
+from emailer.app import create_app
+from tests.emailer_proxy import APP_PORT, PROXY_CONFIG
 
 
 class QuietHandler(WSGIRequestHandler):
@@ -12,12 +12,16 @@ class QuietHandler(WSGIRequestHandler):
         pass
 
 
-class EmailerTestCase(unittest.TestCase):
-    """Given the Emailer is running: serves it on a fixed port. The tests call it directly."""
+class EmailerTestCase(DeployagramTestCase):
+    """Given the Emailer is running: serves it on a fixed port, on all interfaces, so the Proxy in Docker can reach it.
+    The tests call the Emailer through the Deployagram Proxy."""
+
+    deployagram_proxy_config = PROXY_CONFIG
 
     @classmethod
     def setUpClass(cls):
-        cls.server = make_server("127.0.0.1", APP_PORT, create_app(), handler_class=QuietHandler)
+        super().setUpClass()
+        cls.server = make_server("0.0.0.0", APP_PORT, create_app(), handler_class=QuietHandler)
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
 
@@ -26,7 +30,8 @@ class EmailerTestCase(unittest.TestCase):
         cls.server.shutdown()
         cls.server.server_close()
         cls.thread.join()
+        super().tearDownClass()
 
     @property
     def emailer_url(self):
-        return f"http://127.0.0.1:{APP_PORT}"
+        return self.deployagram_proxy_url

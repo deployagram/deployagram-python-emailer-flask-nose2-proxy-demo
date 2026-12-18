@@ -1,3 +1,8 @@
 Flask==3.1.*
 requests==2.32.*
 nose2==0.16.*
+# Deployagram packages, published on PyPI
+deployagram-environment==0.1.0
+deployagram-unittest==0.1.0
+deployagram-core==0.1.0
+deployagram-logger-client==0.1.0
