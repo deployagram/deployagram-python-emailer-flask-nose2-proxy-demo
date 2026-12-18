@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Deployagram configuration (kept out of git; used when instrumentation is added)
+.env
+.deployagram
+
+# IntelliJ IDEA project files
+.idea/
+*.iml
