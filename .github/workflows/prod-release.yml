@@ -1,0 +1,30 @@
+# Builds and tests the Emailer (Flask), with nose2, then pretends to deploy it to Production.
+# Deployagram instrumentation (and its contract check) is added in a later commit.
+name: Build, test and deploy to Prod
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Test with nose2
+        run: python -m nose2
+
+      - name: Deploy to Production
+        run: echo "Deploy your app to Production here"
